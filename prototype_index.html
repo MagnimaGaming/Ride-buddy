@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ride Buddy - Pet Friendly Rides</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e7d1c7;
+            --card-bg: #ffffff;
+            --primary-color: #ff6b6b;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --border-radius: 24px;
+            --shadow: 0 10px 20px rgba(0,0,0,0.05);
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #2d3436;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 360px;
+            height: 100vh;
+            max-height: 800px;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 400px) {
+            .app-container {
+                height: 800px;
+                border-radius: 40px;
+                border: 8px solid #1a1a1a;
+            }
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            z-index: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            transform: translateX(0);
+            z-index: 2;
+        }
+
+        .screen.prev {
+            transform: translateX(-100%);
+        }
+
+        /* Reusable UI Components */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+            box-shadow: 0 8px 16px rgba(255, 107, 107, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-dark);
+            border: 2px solid var(--text-dark);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--text-dark);
+            color: white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-text {
+            background: none;
+            color: var(--text-light);
+            border: none;
+            box-shadow: none;
+            font-weight: 700;
+            padding: 12px;
+        }
+
+        .btn-text:hover {
+            color: var(--text-dark);
+            transform: none;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        /* Screen 1: Landing */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo i {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .landing-banner {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .landing-image {
+            width: 100%;
+            height: 220px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><circle cx="200" cy="150" r="120" fill="%23fff" opacity="0.4"/><path d="M130 190 Q150 120 200 120 T270 190" stroke="%23ff6b6b" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="160" cy="100" r="18" fill="%232d3436"/><circle cx="240" cy="100" r="18" fill="%232d3436"/><path d="M185 140 Q200 160 215 140" stroke="%232d3436" stroke-width="8" fill="none" stroke-linecap="round"/></svg>') no-repeat center/contain;
+            margin-bottom: 24px;
+        }
+
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255,255,255,0.7);
+            padding: 16px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            transition: var(--transition);
+        }
+
+        .feature-item:hover {
+            background: white;
+            transform: translateX(4px);
+        }
+
+        .feature-item i {
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .buttons-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+
+        /* Screen 2: Phone */
+        .phone-input-group {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 20px;
+            padding: 8px 20px;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            transition: var(--transition);
+            margin-bottom: auto;
+        }
+
+        .phone-input-group:focus-within {
+            border-color: var(--primary-color);
+        }
+
+        .prefix {
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-right: 16px;
+            padding-right: 16px;
+            border-right: 2px solid #f0f0f0;
+            font-size: 18px;
+        }
+
+        .phone-input {
+            border: none;
+            outline: none;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 16px 0;
+            width: 100%;
+            color: var(--text-dark);
+            background: transparent;
+        }
+
+        .footer-text {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 16px;
+            padding-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-text a {
+            color: var(--text-dark);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        /* Screen 3: Selection */
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 24px 0 16px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .option-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .option-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+        }
+
+        .option-card.selected {
+            border-color: var(--primary-color);
+            background: #fff8f8;
+            box-shadow: 0 4px 16px rgba(255, 107, 107, 0.15);
+        }
+
+        .option-card i {
+            font-size: 28px;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .option-card.selected i {
+            color: var(--primary-color);
+        }
+
+        .option-card span {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .input-field {
+            background: white;
+            border: none;
+            outline: none;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 16px;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            color: var(--text-dark);
+        }
+
+        .input-field::placeholder {
+            color: #a0a0a0;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-color);
+        }
+
+        .selection-scroll {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 20px;
+            /* Hide scrollbar */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .selection-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Screen 4: Location */
+        .illustration {
+            width: 100%;
+            height: 250px;
+            margin: 20px 0 40px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path d="M80 220 L320 220" stroke="%232d3436" stroke-width="6" stroke-linecap="round" stroke-dasharray="20 10"/><circle cx="150" cy="180" r="25" fill="%232d3436"/><circle cx="270" cy="180" r="25" fill="%232d3436"/><path d="M150 180 L180 100 L260 100 L290 180" stroke="%23ff6b6b" stroke-width="12" fill="none" stroke-linejoin="round"/><path d="M190 100 L190 60 Q190 40 210 40 L230 40" stroke="%232d3436" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="210" cy="25" r="20" fill="%232d3436"/><path d="M260 100 Q290 70 310 100" stroke="%232d3436" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="310" cy="90" r="14" fill="%232d3436"/></svg>') no-repeat center/contain;
+        }
+
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        /* Screen 5: Confirmation */
+        .confirm-illustration {
+            width: 100%;
+            height: 250px;
+            margin: 20px 0 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect x="100" y="100" width="200" height="120" rx="24" fill="%23fff" opacity="0.9"/><circle cx="200" cy="80" r="40" fill="%23ff6b6b"/><path d="M185 75 L195 85 L215 65" stroke="%23fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="130" y="140" width="140" height="16" rx="8" fill="%23f0f0f0"/><rect x="130" y="170" width="100" height="16" rx="8" fill="%23f0f0f0"/></svg>') no-repeat center/contain;
+        }
+
+        .price-tag {
+            display: inline-block;
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary-color);
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .time-tag {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            background: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            color: var(--text-dark);
+            transition: var(--transition);
+            z-index: 10;
+            font-size: 18px;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        /* Progress Dots */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.1);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--primary-color);
+            width: 28px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Screen 1: Landing -->
+        <div class="screen active" id="screen-1">
+            <div class="header">
+                <div class="logo">
+                    <i class="fa-solid fa-paw"></i>
+                    Ride Buddy
+                </div>
+                <div class="nav">
+                    <span>About us</span>
+                    <span>Contact</span>
+                    <span>Service</span>
+                    <span>Help</span>
+                </div>
+            </div>
+
+            <div class="landing-banner">
+                <div class="landing-image"></div>
+                <h1 class="title">Your Ride,<br>Your Buddy</h1>
+                <p class="subtitle">Fast, safe, and comfortable rides for people and pets.</p>
+            </div>
+
+            <div class="features">
+                <div class="feature-item">
+                    <i class="fa-solid fa-bolt"></i>
+                    Quick pickups for humans
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-shield-cat"></i>
+                    Safe rides for pets
+                </div>
+            </div>
+
+            <div class="buttons-group">
+                <button class="btn" onclick="nextScreen(2)">Start Riding</button>
+                <button class="btn btn-outline" onclick="nextScreen(2)">Advance Ride</button>
+            </div>
+        </div>
+
+        <!-- Screen 2: Phone Number -->
+        <div class="screen" id="screen-2">
+            <button class="back-btn" onclick="prevScreen(1)"><i class="fa-solid fa-arrow-left"></i></button>
+            
+            <div style="margin-top: 60px;">
+                <div class="progress-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <h1 class="title">What's your number?</h1>
+                <p class="subtitle">We'll send a code to verify your account</p>
+                
+                <div class="phone-input-group">
+                    <span class="prefix">+91</span>
+                    <input type="tel" class="phone-input" placeholder="00000 00000" autofocus>
+                </div>
+            </div>
+
+            <div class="buttons-group">
+                <button class="btn" onclick="nextScreen(3)">Continue</button>
+                <p class="footer-text">By continuing, you agree to our <a href="#">Terms</a> & <a href="#">Privacy</a></p>
+            </div>
+        </div>
+
+        <!-- Screen 3: Gender & Pet -->
+        <div class="screen" id="screen-3">
+            <button class="back-btn" onclick="prevScreen(2)"><i class="fa-solid fa-arrow-left"></i></button>
+            
+            <div style="margin-top: 60px;" class="selection-scroll">
+                <div class="progress-dots">
+                    <div class="dot"></div>
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+
+                <h2 class="title">Tell us about you</h2>
+                
+                <h3 class="section-title">Select Your Gender</h3>
+                <div class="options-grid" id="gender-options">
+                    <div class="option-card" onclick="selectOption(this, 'gender')">
+                        <i class="fa-solid fa-person"></i>
+                        <span>Male</span>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'gender')">
+                        <i class="fa-solid fa-person-dress"></i>
+                        <span>Female</span>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'gender')">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Others</span>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Select if you have pets</h3>
+                <div class="options-grid" id="pet-options">
+                    <div class="option-card" onclick="selectOption(this, 'pet')">
+                        <i class="fa-solid fa-dog"></i>
+                        <span>Dog</span>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'pet')">
+                        <i class="fa-solid fa-cat"></i>
+                        <span>Cat</span>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'pet')">
+                        <i class="fa-solid fa-crow"></i>
+                        <span>Bird</span>
+                    </div>
+                </div>
+
+                <input type="text" class="input-field" placeholder="Other pet (e.g. Rabbit)">
+            </div>
+
+            <div class="buttons-group">
+                <button class="btn" onclick="nextScreen(4)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Location -->
+        <div class="screen" id="screen-4">
+            <button class="back-btn" onclick="prevScreen(3)"><i class="fa-solid fa-arrow-left"></i></button>
+            
+            <div class="center-content" style="margin-top: 40px;">
+                <div class="progress-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                </div>
+
+                <div class="illustration"></div>
+                
+                <h1 class="title">Location permission not enabled</h1>
+                <p class="subtitle">Sharing location improves ride booking experience</p>
+            </div>
+
+            <div class="buttons-group">
+                <button class="btn" onclick="nextScreen(5)">Allow Permission</button>
+                <button class="btn btn-text" onclick="nextScreen(5)">Enter pickup manually</button>
+            </div>
+        </div>
+
+        <!-- Screen 5: Confirmation -->
+        <div class="screen" id="screen-5">
+            <div class="center-content" style="margin-top: 60px;">
+                <div class="progress-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot active"></div>
+                </div>
+                
+                <h1 class="title">Ride Confirm</h1>
+                
+                <div class="confirm-illustration"></div>
+                
+                <p class="subtitle">Your booking has been confirmed</p>
+                
+                <div class="price-tag">₹120</div>
+                <div class="time-tag">at 7:28 PM tomorrow</div>
+            </div>
+
+            <div class="buttons-group">
+                <p class="footer-text">We wish you a safe and comfortable journey</p>
+                <button class="btn" onclick="nextScreen(1)">Thank You</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Navigation Logic
+        function nextScreen(screenNum) {
+            const current = document.querySelector('.screen.active');
+            const next = document.getElementById('screen-' + screenNum);
+            
+            if(current && next) {
+                current.classList.remove('active');
+                current.classList.add('prev');
+                
+                // Remove prev class from next screen if it has it
+                next.classList.remove('prev');
+                
+                // Force reflow
+                void next.offsetWidth;
+                
+                next.classList.add('active');
+            }
+        }
+
+        function prevScreen(screenNum) {
+            const current = document.querySelector('.screen.active');
+            const target = document.getElementById('screen-' + screenNum);
+            
+            if(current && target) {
+                current.classList.remove('active');
+                // Remove prev from target before making active
+                target.classList.remove('prev');
+                
+                // Force reflow
+                void target.offsetWidth;
+                
+                target.classList.add('active');
+            }
+        }
+
+        // Selection Logic
+        function selectOption(element, group) {
+            // Find parent grid
+            const grid = document.getElementById(group + '-options');
+            
+            // Allow multiple selection for pets, single for gender
+            if(group === 'gender') {
+                const options = grid.querySelectorAll('.option-card');
+                options.forEach(opt => opt.classList.remove('selected'));
+                element.classList.add('selected');
+            } else {
+                element.classList.toggle('selected');
+            }
+        }
+    </script>
+</body>
+</html>
